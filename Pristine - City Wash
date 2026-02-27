@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pristine City Wash</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f4f8; color: #333; }
+        .app { max-width: 400px; margin: 0 auto; background: white; min-height: 100vh; position: relative; }
+        .header { background: #0d9488; color: white; padding: 20px; border-radius: 0 0 30px 30px; }
+        .header h1 { font-size: 24px; }
+        .header p { opacity: 0.9; font-size: 14px; margin-top: 5px; }
+        .content { padding: 20px; }
+        .card { background: white; border-radius: 15px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .mode-select { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .mode-btn { padding: 15px; border: 2px solid #e5e7eb; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .mode-btn.active { border-color: #0d9488; background: #f0fdfa; }
+        .mode-btn i { font-size: 24px; margin-bottom: 5px; display: block; }
+        .service-type { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; }
+        .service-btn { padding: 10px 20px; border: 2px solid #e5e7eb; border-radius: 25px; white-space: nowrap; cursor: pointer; }
+        .service-btn.active { background: #0d9488; color: white; border-color: #0d9488; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #f3f4f6; }
+        .item-info h4 { font-size: 14px; font-weight: 600; }
+        .item-info p { font-size: 12px; color: #0d9488; }
+        .qty-control { display: flex; align-items: center; gap: 10px; background: #f9fafb; padding: 5px; border-radius: 8px; }
+        .qty-btn { width: 30px; height: 30px; border: none; background: white; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .qty-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .qty-value { min-width: 20px; text-align: center; font-weight: 600; }
+        .bottom-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 400px; background: #1f2937; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 20px 20px 0 0; }
+        .total { font-size: 12px; color: #9ca3af; }
+        .total-amount { font-size: 24px; font-weight: bold; color: #5eead4; }
+        .book-btn { background: #5eead4; color: #1f2937; border: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .book-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .hidden { display: none !important; }
+        .view { padding-bottom: 100px; }
+        .nav { position: fixed; bottom: 0; width: 100%; max-width: 400px; background: white; display: flex; justify-content: space-around; padding: 10px; border-top: 1px solid #e5e7eb; z-index: 10; }
+        .nav-btn { text-align: center; color: #9ca3af; font-size: 12px; cursor: pointer; }
+        .nav-btn.active { color: #0d9488; }
+        .nav-btn i { display: block; font-size: 20px; margin-bottom: 2px; }
+        .tracking { text-align: center; padding: 40px 20px; }
+        .tracking-icon { width: 80px; height: 80px; background: #f0fdfa; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 40px; }
+        .progress-bar { height: 8px; background: #e5e7eb; border-radius: 4px; margin: 20px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: #0d9488; width: 25%; transition: width 0.5s; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner { animation: spin 1s linear infinite; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <div class="header">
+            <h1>Pristine City Wash</h1>
+            <p>Premium laundry service in Lagos</p>
+        </div>
+
+        <!-- Home View -->
+        <div id="view-home" class="view">
+            <div class="content">
+                <!-- Mode Selection -->
+                <div class="card">
+                    <p style="font-size: 12px; color: #6b7280; margin-bottom: 10px; font-weight: 600;">SERVICE MODE</p>
+                    <div class="mode-select">
+                        <div class="mode-btn active" onclick="setMode('facility', this)">
+                            <i class="fas fa-store" style="color: #0d9488;"></i>
+                            <div style="font-size: 12px; font-weight: 600;">Facility</div>
+                            <div style="font-size: 10px; color: #6b7280;">Drop-off</div>
+                        </div>
+                        <div class="mode-btn" onclick="setMode('home', this)">
+                            <i class="fas fa-home" style="color: #7c3aed;"></i>
+                            <div style="font-size: 12px; font-weight: 600;">Home Service</div>
+                            <div style="font-size: 10px; color: #6b7280;">We come to you</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Book -->
+                <div style="background: linear-gradient(135deg, #0d9488, #059669); color: white; padding: 20px; border-radius: 15px; margin-bottom: 15px; cursor: pointer;" onclick="showView('booking')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="font-size: 18px; margin-bottom: 5px;">Book Now</h3>
+                            <p style="font-size: 12px; opacity: 0.9;">Customize your laundry list</p>
+                        </div>
+                        <i class="fas fa-arrow-right" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="card">
+                    <h3 style="font-size: 14px; margin-bottom: 10px;">Recent Orders</h3>
+                    <div id="recent-orders">
+                        <p style="color: #9ca3af; font-size: 12px; text-align: center; padding: 20px;">No orders yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking View -->
+        <div id="view-booking" class="view hidden">
+            <div class="content">
+                <button onclick="showView('home')" style="margin-bottom: 15px; background: none; border: none; color: #6b7280; cursor: pointer;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <!-- Service Type -->
+                <div class="card">
+                    <p style="font-size: 12px; color: #6b7280; margin-bottom: 10px; font-weight: 600;">SERVICE TYPE</p>
+                    <div class="service-type">
+                        <div class="service-btn" onclick="setService('wash_only', this)">Wash Only</div>
+                        <div class="service-btn" onclick="setService('iron_only', this)">Iron Only</div>
+                        <div class="service-btn active" onclick="setService('wash_iron', this)">Wash & Iron</div>
+                    </div>
+                </div>
+
+                <!-- Items List -->
+                <div class="card">
+                    <p style="font-size: 12px; color: #6b7280; margin-bottom: 10px; font-weight: 600;">SELECT ITEMS</p>
+                    <div id="items-list"></div>
+                </div>
+
+                <!-- Home Service Note -->
+                <div id="home-note" class="card hidden" style="background: #faf5ff; border: 1px solid #e9d5ff;">
+                    <p style="font-size: 12px; color: #7c3aed;"><i class="fas fa-info-circle"></i> Home Service: Minimum order ₦5,000 + ₦3,000 service fee. Staff brings generator.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracking View -->
+        <div id="view-tracking" class="view hidden">
+            <div class="content tracking">
+                <button onclick="showView('home')" style="position: absolute; left: 20px; top: 20px; background: none; border: none; color: #6b7280; cursor: pointer;">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="tracking-icon">
+                    <i class="fas fa-spinner spinner" style="color: #0d9488;"></i>
+                </div>
+                <h2 style="margin-bottom: 10px;">Order Confirmed!</h2>
+                <p style="color: #6b7280; font-size: 14px;">Your laundry is being processed</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6b7280;">
+                    <span>Received</span>
+                    <span>Washing</span>
+                    <span>Ironing</span>
+                    <span>Ready</span>
+                </div>
+                <div style="margin-top: 30px; padding: 15px; background: #f9fafb; border-radius: 10px; text-align: left;">
+                    <p style="font-size: 12px; color: #6b7280; margin-bottom: 5px;">Order #PCW-001</p>
+                    <p style="font-size: 14px; font-weight: 600;" id="tracking-total">₦0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Bar (Booking) -->
+        <div id="bottom-bar" class="bottom-bar hidden">
+            <div>
+                <div class="total">Total Estimate</div>
+                <div class="total-amount" id="total-amount">₦0</div>
+            </div>
+            <button class="book-btn" onclick="submitOrder()" id="submit-btn">Place Order</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <div class="nav-btn active" onclick="showView('home')">
+                <i class="fas fa-home"></i>
+                Home
+            </div>
+            <div class="nav-btn" onclick="showView('booking')">
+                <i class="fas fa-plus-circle" style="font-size: 28px; color: #0d9488; margin-top: -10px;"></i>
+                Book
+            </div>
+            <div class="nav-btn" onclick="showView('tracking')">
+                <i class="fas fa-map-marker-alt"></i>
+                Track
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const items = [
+            { id: 'shirt', name: 'Shirt (Cotton)', prices: { wash_only: 400, iron_only: 300, wash_iron: 600 } },
+            { id: 'trouser', name: 'Trouser/Pant', prices: { wash_only: 500, iron_only: 300, wash_iron: 700 } },
+            { id: 'native', name: 'Native Wear', prices: { wash_only: 1000, iron_only: 600, wash_iron: 1500 } },
+            { id: 'ankara', name: 'Ankara', prices: { wash_only: 600, iron_only: 400, wash_iron: 900 } },
+            { id: 'lace', name: 'Lace Material', prices: { wash_only: 800, iron_only: 500, wash_iron: 1200 } },
+            { id: 'suit', name: 'Suit (2-piece)', prices: { wash_only: 1500, iron_only: 800, wash_iron: 2000 } },
+            { id: 'bedsheet', name: 'Bed Sheet', prices: { wash_only: 800, iron_only: 500, wash_iron: 1200 } },
+            { id: 'duvet', name: 'Duvet', prices: { wash_only: 2000, iron_only: 1000, wash_iron: 2500 } }
+        ];
+
+        let mode = 'facility';
+        let service = 'wash_iron';
+        let cart = {};
+        items.forEach(i => cart[i.id] = 0);
+
+        function setMode(m, el) {
+            mode = m;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            updateTotal();
+        }
+
+        function setService(s, el) {
+            service = s;
+            document.querySelectorAll('.service-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderItems();
+            updateTotal();
+        }
+
+        function renderItems() {
+            const container = document.getElementById('items-list');
+            container.innerHTML = items.map(item => `
+                <div class="item">
+                    <div class="item-info">
+                        <h4>${item.name}</h4>
+                        <p>₦${item.prices[service].toLocaleString()} / unit</p>
+                    </div>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="updateQty('${item.id}', -1)" ${cart[item.id] === 0 ? 'disabled' : ''}>-</button>
+                        <span class="qty-value">${cart[item.id]}</span>
+                        <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateQty(id, change) {
+            const newVal = cart[id] + change;
+            if (newVal >= 0 && newVal <= 20) {
+                cart[id] = newVal;
+                renderItems();
+                updateTotal();
+            }
+        }
+
+        function updateTotal() {
+            let subtotal = 0;
+            let count = 0;
+            items.forEach(item => {
+                subtotal += cart[item.id] * item.prices[service];
+                count += cart[item.id];
+            });
+
+            const homeFee = mode === 'home' ? 3000 : 0;
+            const total = subtotal + homeFee;
+
+            document.getElementById('total-amount').innerText = '₦' + total.toLocaleString();
+            document.getElementById('tracking-total').innerText = '₦' + total.toLocaleString();
+
+            const bar = document.getElementById('bottom-bar');
+            const note = document.getElementById('home-note');
+            
+            if (count > 0) {
+                bar.classList.remove('hidden');
+                if (mode === 'home') note.classList.remove('hidden');
+                else note.classList.add('hidden');
+                
+                // Validate minimum for home service
+                const btn = document.getElementById('submit-btn');
+                if (mode === 'home' && subtotal < 5000) {
+                    btn.disabled = true;
+                    btn.innerText = 'Min ₦5,000';
+                } else {
+                    btn.disabled = false;
+                    btn.innerText = 'Place Order';
+                }
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function showView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-' + view).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (view === 'home') document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            
+            if (view === 'booking') {
+                renderItems();
+                document.getElementById('bottom-bar').classList.add('hidden');
+            }
+        }
+
+        function submitOrder() {
+            // Save to localStorage
+            const order = {
+                id: 'PCW-' + Math.floor(Math.random() * 10000),
+                date: new Date().toLocaleDateString(),
+                total: document.getElementById('total-amount').innerText,
+                items: Object.values(cart).reduce((a, b) => a + b, 0)
+            };
+            
+            let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.unshift(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // Show tracking
+            showView('tracking');
+            
+            // Animate progress
+            setTimeout(() => document.getElementById('progress').style.width = '50%', 2000);
+            setTimeout(() => document.getElementById('progress').style.width = '100%', 4000);
+            
+            // Reset cart
+            items.forEach(i => cart[i.id] = 0);
+        }
+
+        // Load recent orders
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const container = document.getElementById('recent-orders');
+            if (orders.length > 0) {
+                container.innerHTML = orders.slice(0, 3).map(o => `
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f3f4f6;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 600;">#${o.id}</div>
+                            <div style="font-size: 10px; color: #9ca3af;">${o.date} • ${o.items} items</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; font-weight: 600; color: #0d9488;">${o.total}</div>
+                            <div style="font-size: 10px; color: #f59e0b;">Processing</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize
+        renderItems();
+        loadOrders();
+    </script>
+</body>
+</html>
